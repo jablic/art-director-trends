@@ -1,0 +1,36 @@
+name: Update CG & Art Trends
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # Every Monday at 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-trends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest CG & Art trends
+        run: python scripts/fetch_trends.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add trends/FEED_DIGEST.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update CG & art trends digest"
+            git push
+          else
+            echo "No changes to commit."
+          fi
